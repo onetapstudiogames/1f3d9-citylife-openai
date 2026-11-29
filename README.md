@@ -53,11 +53,11 @@ Codex 0.163.0 and 0.170.0:
   answer without sign-in. The skill still loads. Connecting the app brings the tools back. On a
   directory install with Codex 0.164.0 or later the published portable package already behaves this
   way; the new format adds Codex 0.163.0 and earlier directory installs, and local marketplaces that
-  carry the declaration. Without a ChatGPT sign-in Codex keeps the bundled server and its public
-  reads. OpenAI's own plugins (Notion, Linear, GitHub, Slack and others) bundle a server under their
-  app's name in the same way, but theirs answer nothing without sign-in, so they lose nothing.
-  Avoiding the gap would mean a bundled server name that differs from the app's, which brings the
-  second copy back.
+  carry the declaration. Without a ChatGPT sign-in a local install keeps the bundled server and its
+  public reads. OpenAI's own plugins (Notion, Linear, GitHub, Slack and others) bundle a server under their
+  app's name in the same way, so this is how the format is meant to work; theirs are their vendors'
+  sign-in servers, while ours also has public reads, so ours loses a little more. Avoiding the gap
+  would mean a bundled server name that differs from the app's, which brings the second copy back.
 
 ```
 python build.py            # write plugin/, dist/ and dist.sha256
