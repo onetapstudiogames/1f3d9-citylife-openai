@@ -718,7 +718,8 @@ def codex_manifest(source_manifest: dict, version: str, cases: dict) -> dict:
     # app of the same name. The zip itself carries no app declaration (the upload rules forbid one); the
     # directory writes it at install. Without it, or in a folder the platform selects itself, the bundled server
     # stays available. A second set appears if the hosted app also lists city tools.
-    # The drop does not check that the app is connected, so with the app unconnected the city tools are absent.
+    # The drop does not check that the app is connected. With the bundled server dropped and a simulated hosted
+    # catalogue that listed no city tools or was down, no city tools showed; no run disconnected a live account.
     manifest['skills'] = CODEX_SKILLS
     manifest['mcpServers'] = CODEX_MCP
     interface = dict(source_manifest['interface'])

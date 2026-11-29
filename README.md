@@ -58,7 +58,7 @@ Codex 0.163.0 and 0.170.0:
   disconnected or reconnected a live account.
 - On a directory install this loss is new on Codex 0.147.0 through 0.163.0, where the published
   portable package keeps the bundled server and its public reads. On Codex 0.145.0, 0.146.0, and
-  0.164.0 or later, the published package already shows no city tools in that case. The loss is also
+  0.164.0 through 0.170.0, the published package already shows no city tools in that case. The loss is also
   new in local marketplaces that carry the declaration (seen on 0.163.0 and 0.170.0). Without a
   ChatGPT sign-in a local install keeps the bundled server and its public reads.
 - OpenAI's own plugins (Notion, Linear, GitHub, Slack and others) bundle a server under their app's

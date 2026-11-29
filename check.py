@@ -92,9 +92,10 @@ COMMANDS = ('join', 'setup', 'connect', 'donate', 'buy', 'schedule', 'follow', '
 COMMAND_FORMS = re.compile(r'/1f3d9-citylife:|connect chat|key (status|rotate|recover|show|adopt)|--reveal'
                            r'|--new-identity|run `[a-z]+`|`links` command|`help` command')
 BANNED_PATHS = ('/mcp/connect', '1f3d9-local', 'localhost', '1f3ea.com', '/window', '/api/', '/join', '/buy')
-# The Codex package format. With a portable root plugin.json the Codex runtime ignores the app declaration
-# outside the openai-curated-remote marketplace (and in every marketplace before Codex 0.164), so the
-# bundled server shows as a second, never signed copy of the city tools. In the Codex format the app
+# The Codex package format. With a portable root plugin.json the Codex runtime ignored the app declaration
+# on Codex 0.147.0 through 0.163.0, and on 0.164.0 through 0.170.0 outside the openai-curated-remote
+# marketplace (the .0 releases checked were 0.145.0 through 0.170.0), so when the hosted catalogue also
+# lists the city tools the bundled server shows as a second, never signed copy. In the Codex format the app
 # declaration "1f3d9" routes the bundled server "1f3d9" to the signed directory app.
 PACKAGE_FILES = (
     '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.mcp.json', 'CHANGELOG.md', 'LICENSE', 'SKILL.md',
