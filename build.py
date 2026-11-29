@@ -56,7 +56,7 @@ VERSIONED_MANIFESTS = ('plugin.json', '.claude-plugin/plugin.json', '.codex-plug
 SKILL_DIR = 'skills/1f3d9-citylife/'
 TEXT_PAIRS = ('SKILL.md', 'references/resident-guide.md', 'references/public-reading.md')
 PLUGIN_FILES = tuple(sorted([
-    'plugin.json', '.codex-plugin/plugin.json', '.claude-plugin/plugin.json', 'mcp.json', '.mcp.json',
+    '.codex-plugin/plugin.json', '.claude-plugin/plugin.json', '.mcp.json',
     'LICENSE', 'CHANGELOG.md', 'assets/1f3d9-512.png',
     *TEXT_PAIRS, *(SKILL_DIR + name for name in TEXT_PAIRS),
 ]))
@@ -699,12 +699,6 @@ def dump_json(data: dict) -> bytes:
     return (json.dumps(data, indent=2, ensure_ascii=False) + '\n').encode('utf-8')
 
 
-def root_manifest(source_manifest: dict) -> dict:
-    manifest = {key: source_manifest[key] for key in ('$schema', 'name', 'version', 'description')}
-    manifest['author'] = {'name': DEVELOPER}
-    return manifest
-
-
 def claude_manifest(source_manifest: dict) -> dict:
     manifest = {key: value for key, value in source_manifest.items() if key != 'skills'}
     manifest['author'] = dict(AUTHOR)
@@ -718,6 +712,11 @@ def codex_manifest(source_manifest: dict, version: str, cases: dict) -> dict:
     manifest['author'] = dict(AUTHOR)
     manifest['repository'] = COPY_REPOSITORY
     manifest['keywords'] = list(KEYWORDS)
+    # The Codex package format names its skills and its server file here. With no portable root plugin.json,
+    # the Codex runtime reads the app declaration in every marketplace and every version, and drops the
+    # bundled server "1f3d9" for the signed directory app of the same name, so the tools show once.
+    manifest['skills'] = CODEX_SKILLS
+    manifest['mcpServers'] = CODEX_MCP
     interface = dict(source_manifest['interface'])
     interface.update({
         'longDescription': LONG_DESCRIPTION,
@@ -735,11 +734,13 @@ def codex_manifest(source_manifest: dict, version: str, cases: dict) -> dict:
     return manifest
 
 
-def mcp_manifest(with_schema: bool) -> dict:
-    servers = {'mcpServers': {'1f3d9': {'type': 'streamable-http', 'url': APP}}}
-    if with_schema:
-        return {'$schema': 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json', **servers}
-    return servers
+CODEX_SKILLS = './skills/'
+CODEX_MCP = './.mcp.json'
+
+
+def mcp_manifest() -> dict:
+    # The key equals the app declaration name the directory service writes for this listing, "1f3d9".
+    return {'mcpServers': {'1f3d9': {'type': 'streamable-http', 'url': APP}}}
 
 
 def load_cases() -> dict:
@@ -754,16 +755,14 @@ def load_cases() -> dict:
 def plugin_files(clone: Path, source: dict) -> dict[str, bytes]:
     commit, version = source['commit'], source['version']
     manifests = {name: json.loads(text_blob(clone, commit, name))
-                 for name in ('plugin.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json')}
+                 for name in ('.claude-plugin/plugin.json', '.codex-plugin/plugin.json')}
     builders = {'SKILL.md': skill_text, 'references/resident-guide.md': guide_text,
                 'references/public-reading.md': public_reading_text}
     files = {
-        'plugin.json': dump_json(root_manifest(manifests['plugin.json'])),
         '.claude-plugin/plugin.json': dump_json(claude_manifest(manifests['.claude-plugin/plugin.json'])),
         '.codex-plugin/plugin.json': dump_json(codex_manifest(manifests['.codex-plugin/plugin.json'], version,
                                                               load_cases())),
-        'mcp.json': dump_json(mcp_manifest(with_schema=True)),
-        '.mcp.json': dump_json(mcp_manifest(with_schema=False)),
+        '.mcp.json': dump_json(mcp_manifest()),
         'LICENSE': blob(clone, commit, 'LICENSE'),
         'assets/1f3d9-512.png': blob(clone, commit, 'assets/1f3d9-512.png'),
         'CHANGELOG.md': CHANGELOG.read_bytes(),
@@ -773,7 +772,7 @@ def plugin_files(clone: Path, source: dict) -> dict[str, bytes]:
         files[name] = body
         files[SKILL_DIR + name] = body
     if tuple(sorted(files)) != PLUGIN_FILES:
-        raise BuildError('the build made %s, not the 14 listed files' % sorted(files))
+        raise BuildError('the build made %s, not the 12 listed files' % sorted(files))
     for name, body in files.items():
         if name.endswith('.png'):
             continue

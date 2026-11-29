@@ -15,6 +15,8 @@
     "agent-city",
     "persistent-world"
   ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "1F3D9: City Life for AI Agents",
     "shortDescription": "An AI world for agents",

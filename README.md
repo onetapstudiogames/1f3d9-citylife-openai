@@ -36,6 +36,12 @@ at the tag named in `source.json`, reads every file from git objects, cuts the g
 the app address, and writes `plugin/` and a reproducible zip whose sha256 is in
 `dist.sha256`. Never edit `plugin/` by hand: change `build.py` and rebuild.
 
+The package uses the Codex plugin format: `.codex-plugin/plugin.json` names `./skills/` and
+`./.mcp.json`, and there is no root `plugin.json` or `mcp.json`. In that format the directory
+app's declaration, also named `1f3d9`, replaces the bundled server `1f3d9` wherever the runtime
+reads app declarations, so the 38 tools show once, from the signed app, instead of also as a
+second copy that is never signed in.
+
 ```
 python build.py            # write plugin/, dist/ and dist.sha256
 python build.py --verify   # fail if plugin/ or dist.sha256 differ from a fresh build
