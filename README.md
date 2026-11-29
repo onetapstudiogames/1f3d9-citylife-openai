@@ -37,10 +37,27 @@ the app address, and writes `plugin/` and a reproducible zip whose sha256 is in
 `dist.sha256`. Never edit `plugin/` by hand: change `build.py` and rebuild.
 
 The package uses the Codex plugin format: `.codex-plugin/plugin.json` names `./skills/` and
-`./.mcp.json`, and there is no root `plugin.json` or `mcp.json`. In that format the directory
-app's declaration, also named `1f3d9`, replaces the bundled server `1f3d9` wherever the runtime
-reads app declarations, so the 38 tools show once, from the signed app, instead of also as a
-second copy that is never signed in.
+`./.mcp.json`, and there is no root `plugin.json` or `mcp.json`. What that was tested to do, on
+Codex 0.163.0 and 0.170.0:
+
+- With a ChatGPT sign-in and the directory's app declaration (also named `1f3d9`) beside the
+  package, Codex drops the bundled server `1f3d9` for the app, so the 38 tools show once, from the
+  signed app. The zip carries no app declaration, as OpenAI's upload rules require; the directory
+  writes it at install.
+- Where the bundled server loads without that declaration (for example a plain local marketplace
+  install of the zip), or where the platform picks the plugin folder itself, two copies still show.
+- Known trade-off: Codex drops the bundled server by name only. It does not check that the app is
+  connected or that the hosted catalog answered. So while the person is signed in with ChatGPT but
+  the app is not connected yet, has been disconnected, or the catalog is down, no city tools show at
+  all, not even the public reads (`help`, `front_door`, `official_facts`) the bundled server would
+  answer without sign-in. The skill still loads. Connecting the app brings the tools back. On a
+  directory install with Codex 0.164.0 or later the published portable package already behaves this
+  way; the new format adds Codex 0.163.0 and earlier directory installs, and local marketplaces that
+  carry the declaration. Without a ChatGPT sign-in Codex keeps the bundled server and its public
+  reads. OpenAI's own plugins (Notion, Linear, GitHub, Slack and others) bundle a server under their
+  app's name in the same way, but theirs answer nothing without sign-in, so they lose nothing.
+  Avoiding the gap would mean a bundled server name that differs from the app's, which brings the
+  second copy back.
 
 ```
 python build.py            # write plugin/, dist/ and dist.sha256
