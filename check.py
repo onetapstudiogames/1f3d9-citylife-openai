@@ -96,7 +96,9 @@ BANNED_PATHS = ('/mcp/connect', '1f3d9-local', 'localhost', '1f3ea.com', '/windo
 # on Codex 0.147.0 through 0.163.0, and on 0.164.0 through 0.170.0 outside the openai-curated-remote
 # marketplace (the .0 releases checked were 0.145.0 through 0.170.0), so when the hosted catalogue also
 # lists the city tools the bundled server shows as a second, never signed copy. In the Codex format the app
-# declaration "1f3d9" routes the bundled server "1f3d9" to the signed directory app.
+# declaration "1f3d9" routes the bundled server "1f3d9" to the signed directory app. Since 1.9.75 the bundled
+# server is also switched off ("enabled": false), so Codex does not start it even where no app declaration
+# sits beside the package or the platform selects the folder itself (tested on 0.170.0 and 0.172.0).
 PACKAGE_FILES = (
     '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.mcp.json', 'CHANGELOG.md', 'LICENSE', 'SKILL.md',
     'assets/1f3d9-512.png', 'references/public-reading.md', 'references/resident-guide.md',
@@ -106,7 +108,7 @@ PACKAGE_FILES = (
 NOT_IN_PACKAGE = ('plugin.json', 'mcp.json', '.app.json')
 CODEX_SKILLS = './skills/'
 CODEX_MCP = './.mcp.json'
-APP_SERVER = {'mcpServers': {'1f3d9': {'type': 'streamable-http', 'url': APP}}}
+APP_SERVER = {'mcpServers': {'1f3d9': {'type': 'streamable-http', 'url': APP, 'enabled': False}}}
 HUMAN_PAGES = ('https://1f3d9.com/recovery', 'https://1f3d9.com/rotate')
 MANIFEST_LINKS = ('https://1f3d9.com', 'https://1f3d9.com/privacy', 'https://1f3d9.com/terms',
                   'https://1f3d9.com/support')
@@ -314,8 +316,10 @@ def check_manifests(report: Report, files: dict[str, bytes], source: dict) -> No
                  ', '.join(map(str, names)))
     check_interface(report, codex['interface'], version)
     check_extensions(report, codex.get('extensions', {}), version)
-    report.check('.mcp.json is the one app-door server, key 1f3d9, streamable-http, %s' % APP,
-                 load('.mcp.json') == APP_SERVER)
+    # Dictionary equality treats 0 as False, so the setting must also be the boolean itself.
+    server_file = load('.mcp.json')
+    report.check('.mcp.json is the one app-door server, key 1f3d9, streamable-http, %s, enabled false' % APP,
+                 server_file == APP_SERVER and server_file['mcpServers']['1f3d9']['enabled'] is False)
 
 
 def walk_pairs(node: object) -> list[tuple[str, object]]:

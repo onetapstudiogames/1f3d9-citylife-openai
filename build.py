@@ -715,11 +715,13 @@ def codex_manifest(source_manifest: dict, version: str, cases: dict) -> dict:
     # The Codex package format names its skills and its server file here. With no portable root plugin.json,
     # Codex (tested on 0.163.0 and 0.170.0) reads an app declaration placed beside the package on any
     # marketplace, and while the person is signed in with ChatGPT it drops the bundled server "1f3d9" for the
-    # app of the same name. The zip itself carries no app declaration (the upload rules forbid one); the
-    # directory writes it at install. Without it, or in a folder the platform selects itself, the bundled server
-    # stays available. A second set appears if the hosted app also lists city tools.
-    # The drop does not check that the app is connected. With the bundled server dropped and a simulated hosted
-    # catalogue that listed no city tools or was down, no city tools showed; no run disconnected a live account.
+    # app of the same name. The zip itself carries no app declaration (the upload rules forbid one); for 1.9.74
+    # the directory wrote one at install. Without it, or in a folder the platform selects itself, the bundled server
+    # of 1.9.74 stayed, and a second set showed when the hosted app also listed city tools. Since 1.9.75 the
+    # server in .mcp.json is switched off (see mcp_manifest), and on Codex 0.170.0 and 0.172.0 it started on
+    # none of the three routes: directory install, local marketplace, and a folder the platform selects.
+    # The package supplies no city tools itself; any city tools come from the hosted catalog of the signed app.
+    # With no ChatGPT sign-in none showed; a signed-in session with the city app disconnected was not tested.
     manifest['skills'] = CODEX_SKILLS
     manifest['mcpServers'] = CODEX_MCP
     interface = dict(source_manifest['interface'])
@@ -744,8 +746,11 @@ CODEX_MCP = './.mcp.json'
 
 
 def mcp_manifest() -> dict:
-    # The key equals the app declaration name the directory service writes for this listing, "1f3d9".
-    return {'mcpServers': {'1f3d9': {'type': 'streamable-http', 'url': APP}}}
+    # The key equals the app declaration name, "1f3d9", that the directory service wrote for this listing at the
+    # 1.9.74 install.
+    # "enabled": false keeps the declaration in the zip but switches the bundled copy off: Codex (tested on
+    # 0.170.0 and 0.172.0) does not start it, so the signed directory app is the only source of the city tools.
+    return {'mcpServers': {'1f3d9': {'type': 'streamable-http', 'url': APP, 'enabled': False}}}
 
 
 def load_cases() -> dict:
