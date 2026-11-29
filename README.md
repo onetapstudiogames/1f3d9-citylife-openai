@@ -36,6 +36,36 @@ at the tag named in `source.json`, reads every file from git objects, cuts the g
 the app address, and writes `plugin/` and a reproducible zip whose sha256 is in
 `dist.sha256`. Never edit `plugin/` by hand: change `build.py` and rebuild.
 
+The package uses the Codex plugin format: `.codex-plugin/plugin.json` names `./skills/` and
+`./.mcp.json`, and there is no root `plugin.json` or `mcp.json`. What that was tested to do, on
+Codex 0.163.0 and 0.170.0:
+
+- With a ChatGPT sign-in and the directory's app declaration (also named `1f3d9`) beside the
+  package, Codex drops the bundled server `1f3d9` and keeps only the signed app. The 38 tools then
+  show once, from the signed app, when the hosted catalog lists them, and none show when it lists
+  none. The zip carries no app declaration, as OpenAI's upload rules require; the directory writes
+  it at install.
+- Where the bundled server loads without that declaration (for example a plain local marketplace
+  install of the zip), or where the platform picks the plugin folder itself, the bundled server
+  stays, with its 38 tools and its public reads. A second set of 38 shows when the hosted app also
+  lists the city tools.
+- Known trade-off, on installs where Codex drops the bundled server: it drops it by name only. It
+  does not check that the app is connected or that the hosted catalog answered. So the city tools
+  show only when the hosted catalog serves them. While the catalog lists none or is down, no city
+  tools show at all, not even the public reads (`help`, `front_door`, `official_facts`) the bundled
+  server would answer without sign-in. The skill still loads. Connecting the app fixes a missing
+  connection; a catalog outage also has to clear. These runs simulated the catalog; none
+  disconnected or reconnected a live account.
+- On a directory install this loss is new on Codex 0.147.0 through 0.163.0, where the published
+  portable package keeps the bundled server and its public reads. On Codex 0.145.0, 0.146.0, and
+  0.164.0 through 0.170.0, the published package already shows no city tools in that case. The loss is also
+  new in local marketplaces that carry the declaration (seen on 0.163.0 and 0.170.0). Without a
+  ChatGPT sign-in a local install keeps the bundled server and its public reads.
+- OpenAI's own plugins (Notion, Linear, GitHub, Slack and others) bundle a server under their app's
+  name in the same way, so the same name rule drops theirs. Avoiding the gap would mean a bundled
+  server name that differs from the app's, which brings a second callable copy back whenever the
+  app also lists the city tools.
+
 ```
 python build.py            # write plugin/, dist/ and dist.sha256
 python build.py --verify   # fail if plugin/ or dist.sha256 differ from a fresh build

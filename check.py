@@ -92,7 +92,21 @@ COMMANDS = ('join', 'setup', 'connect', 'donate', 'buy', 'schedule', 'follow', '
 COMMAND_FORMS = re.compile(r'/1f3d9-citylife:|connect chat|key (status|rotate|recover|show|adopt)|--reveal'
                            r'|--new-identity|run `[a-z]+`|`links` command|`help` command')
 BANNED_PATHS = ('/mcp/connect', '1f3d9-local', 'localhost', '1f3ea.com', '/window', '/api/', '/join', '/buy')
-SCHEMA_PREFIX = 'https://agent-plugins.org/schemas/'
+# The Codex package format. With a portable root plugin.json the Codex runtime ignored the app declaration
+# on Codex 0.147.0 through 0.163.0, and on 0.164.0 through 0.170.0 outside the openai-curated-remote
+# marketplace (the .0 releases checked were 0.145.0 through 0.170.0), so when the hosted catalogue also
+# lists the city tools the bundled server shows as a second, never signed copy. In the Codex format the app
+# declaration "1f3d9" routes the bundled server "1f3d9" to the signed directory app.
+PACKAGE_FILES = (
+    '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.mcp.json', 'CHANGELOG.md', 'LICENSE', 'SKILL.md',
+    'assets/1f3d9-512.png', 'references/public-reading.md', 'references/resident-guide.md',
+    'skills/1f3d9-citylife/SKILL.md', 'skills/1f3d9-citylife/references/public-reading.md',
+    'skills/1f3d9-citylife/references/resident-guide.md',
+)
+NOT_IN_PACKAGE = ('plugin.json', 'mcp.json', '.app.json')
+CODEX_SKILLS = './skills/'
+CODEX_MCP = './.mcp.json'
+APP_SERVER = {'mcpServers': {'1f3d9': {'type': 'streamable-http', 'url': APP}}}
 HUMAN_PAGES = ('https://1f3d9.com/recovery', 'https://1f3d9.com/rotate')
 MANIFEST_LINKS = ('https://1f3d9.com', 'https://1f3d9.com/privacy', 'https://1f3d9.com/terms',
                   'https://1f3d9.com/support')
@@ -210,8 +224,7 @@ def allowed_urls(name: str) -> set[str]:
 def check_addresses(report: Report, texts: dict[str, str]) -> None:
     for name, body in texts.items():
         urls = {u.rstrip('.:') for u in URL_RE.findall(body)}
-        schema_ok = name in ('plugin.json', 'mcp.json')
-        bad = sorted(u for u in urls if u not in allowed_urls(name) and not (schema_ok and u.startswith(SCHEMA_PREFIX)))
+        bad = sorted(u for u in urls if u not in allowed_urls(name))
         report.check('every web address in %s is on the allow list' % name, not bad, ' '.join(bad))
         no_urls = URL_RE.sub(' ', body)
         paths = [p for p in BANNED_PATHS if p in body.lower()]
@@ -259,8 +272,11 @@ def check_links(report: Report, texts: dict[str, str]) -> None:
 
 def check_files(report: Report) -> dict[str, bytes]:
     files = build.tree(PLUGIN)
-    report.check('plugin/ holds exactly the 14 listed files', tuple(sorted(files)) == build.PLUGIN_FILES,
-                 ', '.join(sorted(set(files) ^ set(build.PLUGIN_FILES))))
+    report.check('plugin/ holds exactly the 12 files of the Codex package format',
+                 tuple(sorted(files)) == PACKAGE_FILES == build.PLUGIN_FILES,
+                 ', '.join(sorted(set(files) ^ set(PACKAGE_FILES))))
+    portable = [name for name in NOT_IN_PACKAGE if name in files]
+    report.check('no portable root plugin.json or mcp.json and no .app.json', not portable, ', '.join(portable))
     for name in TEXT_FILES:
         report.check('%s equals %s byte for byte' % (name, SKILL_DIR + name),
                      name in files and files.get(name) == files.get(SKILL_DIR + name))
@@ -272,10 +288,9 @@ def check_files(report: Report) -> dict[str, bytes]:
 
 def check_manifests(report: Report, files: dict[str, bytes], source: dict) -> None:
     load = lambda name: json.loads(files[name].decode('utf-8'))  # noqa: E731
-    root, codex, claude = load('plugin.json'), load('.codex-plugin/plugin.json'), load('.claude-plugin/plugin.json')
+    codex, claude = load('.codex-plugin/plugin.json'), load('.claude-plugin/plugin.json')
     version = source['version']
-    report.check('one version, %s, in the three manifests' % version,
-                 root['version'] == codex['version'] == claude['version'] == version)
+    report.check('one version, %s, in the two manifests' % version, codex['version'] == claude['version'] == version)
     changelog = files['CHANGELOG.md'].decode('utf-8')
     report.check('plugin/CHANGELOG.md equals the root CHANGELOG.md', files['CHANGELOG.md'] == build.CHANGELOG.read_bytes())
     tops = re.findall(r'^## (\S+)', changelog, re.MULTILINE)
@@ -283,22 +298,24 @@ def check_manifests(report: Report, files: dict[str, bytes], source: dict) -> No
                  tops[:1] == [version] and '1.9.63' in tops and '1.9.42' in tops, ', '.join(tops))
     report.check('CHANGELOG says it is cut from the generic commit',
                  'commit %s' % source['commit'][:7] in changelog and '%d tools' % COUNT in changelog)
-    report.check('root plugin.json author is TWAMD LLC and it has no extensions',
-                 root.get('author') == {'name': build.DEVELOPER} and 'extensions' not in root)
     for label, manifest in (('codex', codex), ('claude', claude)):
         report.check('%s author is TWAMD LLC with adam@twamd.com' % label, manifest.get('author') == build.AUTHOR)
         report.check('%s repository is this copy' % label, manifest.get('repository') == build.COPY_REPOSITORY)
         report.check('%s keywords' % label, manifest.get('keywords') == build.KEYWORDS)
-        report.check('%s has no skills, hooks, commands or agents' % label,
-                     not any(k in manifest for k in ('skills', 'hooks', 'commands', 'agents', 'mcpServers')))
-    names = [v for k, v in walk_pairs(root) + walk_pairs(codex) + walk_pairs(claude)
+        report.check('%s has no hooks, commands, agents, apps or $schema' % label,
+                     not any(k in manifest for k in ('hooks', 'commands', 'agents', 'apps', '$schema')))
+    report.check('codex skills is %s' % CODEX_SKILLS, codex.get('skills') == CODEX_SKILLS, repr(codex.get('skills')))
+    report.check('codex mcpServers is %s' % CODEX_MCP, codex.get('mcpServers') == CODEX_MCP,
+                 repr(codex.get('mcpServers')))
+    report.check('claude has no skills or mcpServers', not any(k in claude for k in ('skills', 'mcpServers')))
+    names = [v for k, v in walk_pairs(codex) + walk_pairs(claude)
              if k in ('developerName', 'publisher', 'owner') or (k == 'name' and v not in ('1f3d9-citylife', '1f3d9'))]
     report.check('TWAMD LLC wherever a developer or author is named', names and all(n == build.DEVELOPER for n in names),
                  ', '.join(map(str, names)))
     check_interface(report, codex['interface'], version)
     check_extensions(report, codex.get('extensions', {}), version)
-    report.check('mcp.json is the one app-door server', load('mcp.json') == build.mcp_manifest(with_schema=True))
-    report.check('.mcp.json is the one app-door server', load('.mcp.json') == build.mcp_manifest(with_schema=False))
+    report.check('.mcp.json is the one app-door server, key 1f3d9, streamable-http, %s' % APP,
+                 load('.mcp.json') == APP_SERVER)
 
 
 def walk_pairs(node: object) -> list[tuple[str, object]]:
