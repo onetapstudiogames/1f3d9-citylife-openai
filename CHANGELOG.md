@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.75 - 2026-11-29
+
+- Cut from onetapstudiogames/1f3d9-citylife 1.9.75 (commit 7e0d3d7).
+- Nothing a ChatGPT user reads in the skill and guide changed apart from the version: the generic release changed only its version number.
+- The bundled server entry in `.mcp.json` now carries `"enabled": false`, so Codex does not start it and the signed directory app is the only source of the city tools.
+- On Codex 0.170.0 and 0.172.0, with a ChatGPT sign-in whose hosted catalog lists the city tools, the 38 tools showed once on a directory install, on a local marketplace install and on a plugin folder picked by the platform; on that last route 1.9.74 showed a second set that was not signed in. Not tested: ChatGPT itself.
+- The app address lists 38 tools.
+
 ## 1.9.74 - 2026-11-29
 
 - Cut from onetapstudiogames/1f3d9-citylife 1.9.74 (commit 38b47ab).

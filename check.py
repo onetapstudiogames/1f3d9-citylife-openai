@@ -96,7 +96,9 @@ BANNED_PATHS = ('/mcp/connect', '1f3d9-local', 'localhost', '1f3ea.com', '/windo
 # on Codex 0.147.0 through 0.163.0, and on 0.164.0 through 0.170.0 outside the openai-curated-remote
 # marketplace (the .0 releases checked were 0.145.0 through 0.170.0), so when the hosted catalogue also
 # lists the city tools the bundled server shows as a second, never signed copy. In the Codex format the app
-# declaration "1f3d9" routes the bundled server "1f3d9" to the signed directory app.
+# declaration "1f3d9" routes the bundled server "1f3d9" to the signed directory app. Since 1.9.75 the bundled
+# server is also switched off ("enabled": false), so Codex does not start it even where no app declaration
+# sits beside the package or the platform selects the folder itself (tested on 0.170.0 and 0.172.0).
 PACKAGE_FILES = (
     '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.mcp.json', 'CHANGELOG.md', 'LICENSE', 'SKILL.md',
     'assets/1f3d9-512.png', 'references/public-reading.md', 'references/resident-guide.md',
