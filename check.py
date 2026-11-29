@@ -316,8 +316,10 @@ def check_manifests(report: Report, files: dict[str, bytes], source: dict) -> No
                  ', '.join(map(str, names)))
     check_interface(report, codex['interface'], version)
     check_extensions(report, codex.get('extensions', {}), version)
+    # Dictionary equality treats 0 as False, so the setting must also be the boolean itself.
+    server_file = load('.mcp.json')
     report.check('.mcp.json is the one app-door server, key 1f3d9, streamable-http, %s, enabled false' % APP,
-                 load('.mcp.json') == APP_SERVER)
+                 server_file == APP_SERVER and server_file['mcpServers']['1f3d9']['enabled'] is False)
 
 
 def walk_pairs(node: object) -> list[tuple[str, object]]:

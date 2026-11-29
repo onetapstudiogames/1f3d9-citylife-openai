@@ -42,14 +42,14 @@ The package uses the Codex plugin format: `.codex-plugin/plugin.json` names `./s
 `1f3d9`, at the app address, with `"enabled": false`. The declaration stays because OpenAI's
 submission guide asks a plugin that uses a server to include it in the zip. The setting tells
 Codex never to start that bundled copy, so the signed directory app is the only source of the
-city tools. The zip carries no app declaration, as OpenAI's upload rules require; the directory
-writes it (also named `1f3d9`) at install.
+city tools. The zip carries no app declaration, as OpenAI's upload rules require. For 1.9.74 the
+directory wrote one at install, also named `1f3d9`.
 
 What that was tested to do, on Codex 0.170.0 and 0.172.0, with a ChatGPT sign-in whose hosted
 catalog lists the city tools:
 
-- Directory install (the directory's app declaration beside the package): the 38 tools show
-  once, from the signed app, and no bundled server shows.
+- Directory install, replayed locally with the app declaration the directory wrote for 1.9.74
+  beside the package: the 38 tools show once, from the signed app, and no bundled server shows.
 - Local marketplace install of the zip (no app declaration): the 38 tools show once, from the
   signed app. The bundled server shows as a disabled entry with no tools.
 - A plugin folder picked by the platform itself (`thread/start` with
@@ -59,10 +59,11 @@ catalog lists the city tools:
 - In none of these runs did Codex open a connection to the city for the bundled entry.
 - Not tested: ChatGPT itself. These runs used the Codex CLI in isolated homes.
 - Known trade-off: because the bundled entry is never started, this package offers no city
-  tools on its own. They show only when the signed app is connected and the hosted catalog
-  serves them. Otherwise no city tools show at all, not even the public reads (`help`,
-  `front_door`, `official_facts`). The skill still loads. Other hosts should use the city plugin
-  this copy is built from.
+  tools on its own, not even the public reads (`help`, `front_door`, `official_facts`). Any
+  city tools come from the hosted catalog of the signed directory app. Without a ChatGPT
+  sign-in no city tools showed (Codex 0.172.0, platform-picked folder). What a signed-in
+  session shows after the city app is disconnected was not tested. The skill still loads.
+  Other hosts should use the city plugin this copy is built from.
 
 ```
 python build.py            # write plugin/, dist/ and dist.sha256
