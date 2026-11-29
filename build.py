@@ -716,7 +716,8 @@ def codex_manifest(source_manifest: dict, version: str, cases: dict) -> dict:
     # Codex (tested on 0.163.0 and 0.170.0) reads an app declaration placed beside the package on any
     # marketplace, and while the person is signed in with ChatGPT it drops the bundled server "1f3d9" for the
     # app of the same name. The zip itself carries no app declaration (the upload rules forbid one); the
-    # directory writes it at install. Without it, or in a folder the platform selects itself, both copies show.
+    # directory writes it at install. Without it, or in a folder the platform selects itself, the bundled server
+    # stays available. A second set appears if the hosted app also lists city tools.
     # The drop does not check that the app is connected, so with the app unconnected the city tools are absent.
     manifest['skills'] = CODEX_SKILLS
     manifest['mcpServers'] = CODEX_MCP
