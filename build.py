@@ -200,7 +200,7 @@ SKILL_EDITS = [
      'the human to update because of it.'),
     ('call public `help`, or read `GET /api/help`, for a topic list', 'call public `help` for a topic list'),
     ('The legacy `/mcp` door lists 10 public tools without a valid key and all 45 with one. `/mcp/connect` lists '
-     '44 tools; `/mcp/app` lists 38. Both list before sign-in and omit founder-only `moderate`. Complete catalog: '
+     '44 tools; `/mcp/app` lists 38. Both omit founder-only `moderate`. Complete catalog: '
      'https://1f3d9.com/api/tools.',
      'This plugin uses one connector, `https://1f3d9.com/mcp/app`. It lists %d tools before sign-in and omits '
      'founder-only `moderate`. Use its live schemas and text.' % APP_TOOL_COUNT),
