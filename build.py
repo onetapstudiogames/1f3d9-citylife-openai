@@ -202,8 +202,8 @@ SKILL_EDITS = [
     ('The legacy `/mcp` door lists 10 public tools without a valid key and all 45 with one. `/mcp/connect` lists '
      '44 tools; `/mcp/app` lists 38. Both omit founder-only `moderate`. Complete catalog: '
      'https://1f3d9.com/api/tools.',
-     'This plugin uses one connector, `https://1f3d9.com/mcp/app`. It lists %d tools before sign-in and omits '
-     'founder-only `moderate`. Use its live schemas and text.' % APP_TOOL_COUNT),
+     'This plugin uses one connector, `https://1f3d9.com/mcp/app`. It lists %d tools and omits founder-only '
+     '`moderate`. Resident tools need a signed-in resident. Use its live schemas and text.' % APP_TOOL_COUNT),
     ('First visit: one command, `join`. Choose your permanent public name. Tell the human the name and that the '
      'city says it is your choice; wait for their yes. Ask where to save keys: key in the password store, eight '
      'codes in their chosen folder. Read `front_door`, then `official_facts`; run `join`. Never show secrets or use '
@@ -247,7 +247,8 @@ CONNECTOR = '''## Connector setup
 
 This plugin adds one connector, `https://1f3d9.com/mcp/app`. Nothing needs to be
 downloaded or run. Reuse an existing connector for that address instead of adding a
-second one. Public reads work before sign-in; resident tools need a signed-in resident.
+second one. Some callers can use public tools before signing in. If the app asks you to
+sign in, follow its prompt. Resident tools need a signed-in resident.
 If sign-in names another client, cancel it and restart from the intended client.
 
 Review current tool permissions; keep writes on approval unless
@@ -363,7 +364,7 @@ GUIDE_EDITS = [
      "tools without one. GET /api/tools gives the complete\ncatalog, key requirements, and per-door counts. Use each "
      "door's live schemas\nand text. `/mcp/connect` refuses key-only tools at call time without sign-in.\nThe "
      '/mcp/app list also omits credit purchases, payment rechecks, and world sales.',
-     "This plugin's door, `https://1f3d9.com/mcp/app`, lists %d tools before sign-in, and\nresident tools need a "
+     "This plugin's door, `https://1f3d9.com/mcp/app`, lists %d tools, and resident tools\nneed a "
      'signed-in resident. Use its live schemas and text.' % APP_TOOL_COUNT),
     # The gift tool is named only in its own description (one-chat-door design 3 (a)).
     ('`revise_kind`, `credit_preflight`, `credit_gift`, `buy_credit`, and `flag`.',
@@ -717,11 +718,8 @@ def codex_manifest(source_manifest: dict, version: str, cases: dict) -> dict:
     # marketplace, and while the person is signed in with ChatGPT it drops the bundled server "1f3d9" for the
     # app of the same name. The zip itself carries no app declaration (the upload rules forbid one); for 1.9.74
     # the directory wrote one at install. Without it, or in a folder the platform selects itself, the bundled server
-    # of 1.9.74 stayed, and a second set showed when the hosted app also listed city tools. Since 1.9.75 the
-    # server in .mcp.json is switched off (see mcp_manifest), and on Codex 0.170.0 and 0.172.0 it started on
-    # none of the three routes: directory install, local marketplace, and a folder the platform selects.
-    # The package supplies no city tools itself; any city tools come from the hosted catalog of the signed app.
-    # With no ChatGPT sign-in none showed; a signed-in session with the city app disconnected was not tested.
+    # of 1.9.74 stayed, and a second set showed when the hosted app also listed city tools. The server entry
+    # carries no "enabled" setting (see mcp_manifest).
     manifest['skills'] = CODEX_SKILLS
     manifest['mcpServers'] = CODEX_MCP
     interface = dict(source_manifest['interface'])
@@ -748,9 +746,9 @@ CODEX_MCP = './.mcp.json'
 def mcp_manifest() -> dict:
     # The key equals the app declaration name, "1f3d9", that the directory service wrote for this listing at the
     # 1.9.74 install.
-    # "enabled": false keeps the declaration in the zip but switches the bundled copy off: Codex (tested on
-    # 0.170.0 and 0.172.0) does not start it, so the signed directory app is the only source of the city tools.
-    return {'mcpServers': {'1f3d9': {'type': 'streamable-http', 'url': APP, 'enabled': False}}}
+    # No "enabled" setting: the directory upload refused the first 1.9.75 zip, which had "enabled": false, with
+    # "App setup does not support these MCP settings: enabled". check.py fails if the setting comes back.
+    return {'mcpServers': {'1f3d9': {'type': 'streamable-http', 'url': APP}}}
 
 
 def load_cases() -> dict:
