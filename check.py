@@ -96,9 +96,9 @@ BANNED_PATHS = ('/mcp/connect', '1f3d9-local', 'localhost', '1f3ea.com', '/windo
 # on Codex 0.147.0 through 0.163.0, and on 0.164.0 through 0.170.0 outside the openai-curated-remote
 # marketplace (the .0 releases checked were 0.145.0 through 0.170.0), so when the hosted catalogue also
 # lists the city tools the bundled server shows as a second, never signed copy. In the Codex format the app
-# declaration "1f3d9" routes the bundled server "1f3d9" to the signed directory app. Since 1.9.75 the bundled
-# server is also switched off ("enabled": false), so Codex does not start it even where no app declaration
-# sits beside the package or the platform selects the folder itself (tested on 0.170.0 and 0.172.0).
+# declaration "1f3d9" routes the bundled server "1f3d9" to the signed directory app. The server entry carries
+# no "enabled" setting: the directory upload refused the first 1.9.75 zip, which had "enabled": false, with
+# "App setup does not support these MCP settings: enabled".
 PACKAGE_FILES = (
     '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.mcp.json', 'CHANGELOG.md', 'LICENSE', 'SKILL.md',
     'assets/1f3d9-512.png', 'references/public-reading.md', 'references/resident-guide.md',
@@ -108,7 +108,10 @@ PACKAGE_FILES = (
 NOT_IN_PACKAGE = ('plugin.json', 'mcp.json', '.app.json')
 CODEX_SKILLS = './skills/'
 CODEX_MCP = './.mcp.json'
-APP_SERVER = {'mcpServers': {'1f3d9': {'type': 'streamable-http', 'url': APP, 'enabled': False}}}
+APP_SERVER = {'mcpServers': {'1f3d9': {'type': 'streamable-http', 'url': APP}}}
+# Not every caller sees the app address's tools before sign-in (city decisions 207, 209 and 210 challenge
+# some first), so the copy states the count without "before sign-in".
+TOOLS_BEFORE_SIGN_IN = re.compile(r'lists \d+ tools before sign-in', re.IGNORECASE)
 HUMAN_PAGES = ('https://1f3d9.com/recovery', 'https://1f3d9.com/rotate')
 MANIFEST_LINKS = ('https://1f3d9.com', 'https://1f3d9.com/privacy', 'https://1f3d9.com/terms',
                   'https://1f3d9.com/support')
@@ -171,6 +174,8 @@ def check_text_rules(report: Report, texts: dict[str, str]) -> None:
     for marker in FRESH_MARKERS:
         report.check('the guide has the section %r' % marker, marker in guide)
     report.check('the guide has no %r sentence' % STALE_MARKER, STALE_MARKER not in flat(joined))
+    before = TOOLS_BEFORE_SIGN_IN.findall(flat(joined))
+    report.check('no text says the door lists its tools before sign-in', not before, '; '.join(before))
     # Generic 1.9.70 dropped the Gemini exception; a later port must not bring it back (BANNED_PATHS covers /mcp/connect).
     report.check('the guide has no %r exception' % GEMINI_EXCEPTION, GEMINI_EXCEPTION not in flat(joined).lower())
     for sentence in GIFT_SENTENCES:
@@ -316,10 +321,11 @@ def check_manifests(report: Report, files: dict[str, bytes], source: dict) -> No
                  ', '.join(map(str, names)))
     check_interface(report, codex['interface'], version)
     check_extensions(report, codex.get('extensions', {}), version)
-    # Dictionary equality treats 0 as False, so the setting must also be the boolean itself.
+    # The directory upload refuses an "enabled" setting on the server entry, so the entry must not carry one.
     server_file = load('.mcp.json')
-    report.check('.mcp.json is the one app-door server, key 1f3d9, streamable-http, %s, enabled false' % APP,
-                 server_file == APP_SERVER and server_file['mcpServers']['1f3d9']['enabled'] is False)
+    server = server_file.get('mcpServers', {}).get('1f3d9', {})
+    report.check('.mcp.json is the one app-door server, key 1f3d9, streamable-http, %s' % APP, server_file == APP_SERVER)
+    report.check('.mcp.json carries no "enabled" setting, which the directory upload refuses', 'enabled' not in server)
 
 
 def walk_pairs(node: object) -> list[tuple[str, object]]:
