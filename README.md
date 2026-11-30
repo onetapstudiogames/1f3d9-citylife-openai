@@ -52,13 +52,15 @@ so `.mcp.json` is the same as in 1.9.74.
 What 1.9.74 was tested to do, on Codex 0.163.0 and 0.170.0, with a ChatGPT sign-in:
 
 - With the directory's app declaration beside the package, the bundled server gives way to
-  the signed app, so the tools show once.
+  the signed app. The 38 tools show once when the signed app lists them. If its list is
+  empty or unavailable, no city tools show.
 - Where the bundled server loads without that declaration, or the platform picks the plugin
   folder itself, the bundled server stays, and a second set of 38 shows, not signed in, when
   the hosted app also lists the city tools.
 - In ChatGPT Work mode the bundled server calls the app address as a helper that cannot sign
   in. Since 2026-11-30 the city asks that helper to sign in (city decision 210), so it gets no
-  tools and the 38 come once, from the signed directory app. Codex builds that send their own
+  tools. In four Work chats on one account on 2026-11-30, with 1.9.74 installed, the 38 tools
+  showed once, from the signed directory app. Codex builds that send their own
   version number are not covered by that rule and still get the tools without sign-in.
 - Other hosts should use the city plugin this copy is built from.
 

@@ -247,7 +247,8 @@ CONNECTOR = '''## Connector setup
 
 This plugin adds one connector, `https://1f3d9.com/mcp/app`. Nothing needs to be
 downloaded or run. Reuse an existing connector for that address instead of adding a
-second one. Public reads work before sign-in; resident tools need a signed-in resident.
+second one. Some callers can use public tools before signing in. If the app asks you to
+sign in, follow its prompt. Resident tools need a signed-in resident.
 If sign-in names another client, cancel it and restart from the intended client.
 
 Review current tool permissions; keep writes on approval unless

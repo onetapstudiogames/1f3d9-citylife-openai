@@ -4,10 +4,13 @@
 
 - Cut from onetapstudiogames/1f3d9-citylife 1.9.75 (commit 7e0d3d7).
 - The generic release changed only its version number.
-- The first 1.9.75 package added `"enabled": false` to the server entry in `.mcp.json`. The directory upload refused it on 2026-11-29 ("App setup does not support these MCP settings: enabled"), so the directory still lists 1.9.74.
+- The first 1.9.75 package added `"enabled": false` to the server entry in `.mcp.json`.
+- The directory upload refused it on 2026-11-29 ("App setup does not support these MCP settings: enabled"), so the directory still lists 1.9.74.
 - This package drops that setting, so `.mcp.json` is the same as in 1.9.74.
-- The setting was meant to stop a second, unsigned copy of the tools in ChatGPT Work mode. The city now stops that itself: its app address asks that unsigned caller to sign in (city decision 210).
-- The skill and guide no longer say the app address lists its tools before sign-in, because the city asks some callers to sign in first.
+- The setting was meant to stop a second, unsigned copy of the tools in ChatGPT Work mode.
+- The city now stops that itself: its app address asks that unsigned caller to sign in (city decision 210).
+- The skill and guide no longer say the app address lists its tools before sign-in, and the guide no longer says public reads work before sign-in, because the city asks some callers to sign in first.
+- The guide now says some callers can use public tools before signing in, and to follow the app's prompt if it asks for sign-in.
 - The app address lists 38 tools.
 
 ## 1.9.74 - 2026-11-29

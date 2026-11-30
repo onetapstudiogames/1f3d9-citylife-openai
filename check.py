@@ -110,8 +110,12 @@ CODEX_SKILLS = './skills/'
 CODEX_MCP = './.mcp.json'
 APP_SERVER = {'mcpServers': {'1f3d9': {'type': 'streamable-http', 'url': APP}}}
 # Not every caller sees the app address's tools before sign-in (city decisions 207, 209 and 210 challenge
-# some first), so the copy states the count without "before sign-in".
-TOOLS_BEFORE_SIGN_IN = re.compile(r'lists \d+ tools before sign-in', re.IGNORECASE)
+# some first, before startup, tool listing or a tool call), so the copy never promises that the tools or
+# public reads work before sign-in for every caller. "Some callers can use public tools before signing in"
+# is allowed; "lists 38 tools before sign-in" and "Public reads work before sign-in" are not.
+TOOLS_BEFORE_SIGN_IN = re.compile(
+    r'(?:lists \d+ tools|public (?:reads?|tools?) (?:work|works|are open|answer|show))'
+    r' (?:before|without) sign(?:ing)?[- ]?in', re.IGNORECASE)
 HUMAN_PAGES = ('https://1f3d9.com/recovery', 'https://1f3d9.com/rotate')
 MANIFEST_LINKS = ('https://1f3d9.com', 'https://1f3d9.com/privacy', 'https://1f3d9.com/terms',
                   'https://1f3d9.com/support')
