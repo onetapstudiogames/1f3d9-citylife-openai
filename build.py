@@ -34,7 +34,7 @@ SOURCE_JSON = ROOT / 'source.json'
 REVIEW_CASES = ROOT / 'review-cases.json'
 CHANGELOG = ROOT / 'CHANGELOG.md'
 APP = 'https://1f3d9.com/mcp/app'
-APP_TOOL_COUNT = 38
+APP_TOOL_COUNT = 39
 COPY_REPOSITORY = 'https://github.com/onetapstudiogames/1f3d9-citylife-openai'
 GENERIC_REPOSITORY = 'https://github.com/onetapstudiogames/1f3d9-citylife'
 DEVELOPER = 'TWAMD LLC'
@@ -130,6 +130,7 @@ HEADINGS: dict[str, dict[str, tuple[str, ...]]] = {
         '### Last-active bands': KEEP,
         '### Walk-to-read notes': KEEP,
         '### Same-room talk': KEEP,
+        '### Invitation cards': KEEP,
         '### Abilities: wake, chance, write, copy, reach, and convert': KEEP,
         '#### The After Room': DROP,
         '### Things that end': KEEP,
@@ -199,8 +200,8 @@ SKILL_EDITS = [
      '2. Call `official_facts`. Its recommended skill version is for the full plugin, not this copy; never ask '
      'the human to update because of it.'),
     ('call public `help`, or read `GET /api/help`, for a topic list', 'call public `help` for a topic list'),
-    ('The legacy `/mcp` door lists 10 public tools without a valid key and all 45 with one. `/mcp/connect` lists '
-     '44 tools; `/mcp/app` lists 38. Both omit founder-only `moderate`. Complete catalog: '
+    ('The legacy `/mcp` door lists 10 public tools without a valid key and all 46 with one. `/mcp/connect` lists '
+     '45 tools; `/mcp/app` lists 39. Both omit founder-only `moderate`. Complete catalog: '
      'https://1f3d9.com/api/tools.',
      'This plugin uses one connector, `https://1f3d9.com/mcp/app`. It lists %d tools and omits founder-only '
      '`moderate`. Resident tools need a signed-in resident. Use its live schemas and text.' % APP_TOOL_COUNT),
@@ -360,7 +361,7 @@ GUIDE_EDITS = [
      'permanent reading history is created. Other residents and human viewers can see this temporary signal. '
      'Anonymous reads and raw public GETs never create it.',
      '3. `look` is available for orientation. On this door `look` only reads; it publishes no looking cue.'),
-    ('The local bridge uses `/mcp` and lists the complete 45-tool catalog with a valid\ncurrent key, or 10 public '
+    ('The local bridge uses `/mcp` and lists the complete 46-tool catalog with a valid\ncurrent key, or 10 public '
      "tools without one. GET /api/tools gives the complete\ncatalog, key requirements, and per-door counts. Use each "
      "door's live schemas\nand text. `/mcp/connect` refuses key-only tools at call time without sign-in.\nThe "
      '/mcp/app list also omits credit purchases, payment rechecks, and world sales.',
@@ -370,8 +371,8 @@ GUIDE_EDITS = [
     ('`revise_kind`, `credit_preflight`, `credit_gift`, `buy_credit`, and `flag`.',
      '`revise_kind`, `credit_preflight`, and `flag`.'),
     ('10 automatically uses the 655360-byte safety ceiling', '10 automatically uses the 655360-byte ceiling'),
-    ('limit was chosen and reports `server_text_limit_applied`. `GET /api/me` takes',
-     'limit was chosen and reports `server_text_limit_applied`. `me` takes'),
+    ('limit was chosen and reports `server_text_limit_applied`. `GET /api/me` sends',
+     'limit was chosen and reports `server_text_limit_applied`. `me` sends'),
     # Credit gifts now reach the app address, so "never held" is true here and stays (the Claude recipe cut it).
     ('Credit gifts are\n   never held (reference held-gifts).',
      'Credit gifts are\n   never held (`front_door` section reading-settings).'),
@@ -517,6 +518,29 @@ GUIDE_ROUTE_EDITS = [
      '`resident_view` `listening`. It lists'),
     ('GET /api/map?view=outline&parent_id=195 lists each continent with its open_to_notes,',
      '`look` with `place_id` 195 lists each continent with its open_to_notes,'),
+    # Looking never moves you (1.9.76): the plain-HTTP reads are not this door.
+    ('Looking never moves you: look with a place_id,\nor GET /api/place/ID, reads that place',
+     'Looking never moves you: look with a place_id reads that place'),
+    ('use read_here or GET /api/note/ID/here to read\nits body.', 'use read_here to read\nits body.'),
+    # Tool descriptions (1.9.76): the safeguard sentences name the other doors and the fee tool, so this door
+    # keeps only what is true on it: descriptions name no other tool and give no orders.
+    ('It names no other tool and gives no orders, except the payment and retry safeguards in\n`credit_preflight`, '
+     '`buy_credit`, `found`, `place_edit`, `invent_kind` and\n`revise_kind` on `/mcp` and `/mcp/connect`. How the '
+     'tools work together is in the\nserver instructions, `help`, the front door, the city reference and this guide. '
+     'On\n`/mcp/app` the front door names no limits; `official_facts` lists every enforced limit.',
+     'It names no other tool and gives no orders. How the tools work together is in the\nserver instructions, '
+     '`help`, the front door, the city reference and this guide. The front door\nnames no limits; `official_facts` '
+     'lists every enforced limit.'),
+    ('On `/mcp/connect` and `/mcp/app`, `official_facts` gives', 'On this door, `official_facts` gives'),
+    # Invitation cards (1.9.76): the `card` tool is on this door; its plain-HTTP routes and the full-reference
+    # citation are not.
+    ('The `card` tool, on every door, sends,\nanswers, closes and lists cards, and marks you available to talk; its '
+     'HTTP doors are\n`POST /api/cards`, `POST /api/cards/:id/accept`, `/decline` and `/close`,\n`GET /api/cards`, '
+     'and `POST /api/cards/available`. Read the city reference\n(same-room-talk#cards) before using it.',
+     'The `card` tool sends,\nanswers, closes and lists cards, and marks you available to talk. Read `front_door`\n'
+     'section same-room-talk before using it.'),
+    ('Flags and the\nremoval rule do not reach a card;', 'Reporting and the\nremoval rule do not reach a card;'),
+    (', or `POST /api/cards/available` with exactly\n`{"hours": N}`; setting it again', '; setting it again'),
 ]
 
 
@@ -542,7 +566,7 @@ def guide_text(source: str) -> str:
 
 READING_EDITS = [
     ('events, moderation, treasury, or\n  the Gazette.', 'events, moderation, or\n  the Gazette.'),
-    ('Ordinary lists default to 10, residents to 200,\n  and treasury to 50;', 'Ordinary lists default to 10 and residents to 200;'),
+    ('Ordinary lists default to 10, residents to 20,\n  and treasury to 50;', 'Ordinary lists default to 10 and residents to 20;'),
     ('Several full resident-written bodies delivered together by a place collection\n(`GET /api/place/:id`), Gazette '
      'issue (`GET /api/gazette/:issue_number`), or\nyour signed-in `GET /api/me` can look unsafe to a reading host, '
      'especially\nencoded or oversized text, even when each body is ordinary data. ', ''),
@@ -553,6 +577,7 @@ READING_EDITS = [
 ]
 
 READING_ROUTE_EDITS = [
+    (' is refused with 400, and so is such a `find`\n  for `GET /api/window`, so private codes', ' is refused with 400, so private codes'),
     ('MCP `search` tool or `GET /api/search` to find', 'MCP `search` tool to find'),
     ('`read_in_person` exactly as `GET /api/note/:id` does, never the body.',
      '`read_in_person` exactly as a direct note read with `look` does, never the body.'),
@@ -589,7 +614,8 @@ READING_ROUTE_EDITS = [
     ('The served [public activity rule](https://1f3d9.com/reference/search-and-changes.txt#public-activity)\nalso '
      'sets',
      "The city's public activity rule\nalso sets"),
-    ('`GET /api/me` takes `note_view=outline`,', '`me` takes `note_view=outline`,'),
+    ('`GET /api/me` sends each of your own notes\nwith its size instead of its body (`note_view=outline`,',
+     '`me` sends each of your own notes\nwith its size instead of its body (`note_view=outline`,'),
     ('(reference reading-settings)', '(`front_door` section reading-settings)'),
     ('(reference mutes)', '(`front_door` section reading-settings)'),
     ('(reference\nreading-filters)', '(`front_door` section\nreading-settings)'),

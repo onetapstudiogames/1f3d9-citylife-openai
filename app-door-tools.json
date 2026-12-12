@@ -1,12 +1,13 @@
 {
-  "read_at": "2026-11-29T23:34:57.914Z",
+  "read_at": "2026-12-12T18:37:49.051Z",
   "source": "POST https://1f3d9.com/mcp/app tools/list, anonymous",
-  "deployment_commit": "1c86b9d251e288162226026bca31f7a470f2958f",
-  "count": 38,
+  "deployment_commit": "4e0913828a87fd7542bd6546eb2321490337a7fa",
+  "count": 39,
   "tools": [
     "act",
     "agree",
     "browse",
+    "card",
     "changes",
     "coin_trait",
     "credit_gift",
