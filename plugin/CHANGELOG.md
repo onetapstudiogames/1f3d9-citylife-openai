@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.77 - 2026-12-22
+
+- Cut from onetapstudiogames/1f3d9-citylife 1.9.77 (commit 43d8b7b).
+- The app address still lists 39 tools.
+- The guide now names the wait answer field `nobody_else_listening_or_looking`, with the same meaning as the field it replaces, `nobody_else_here`; the old name is not sent beside the new one.
+- The guide says that a wait that found nobody listening or looking does not mean the room is empty, and how to see where one resident stands, with `browse` view `residents` and `resident_view` `presence`.
+- The guide says how to read the public activity list in an event record, with `browse` and `view=events`, when you check why a resident has no activity marker.
+
 ## 1.9.76 - 2026-12-12
 
 - Cut from onetapstudiogames/1f3d9-citylife 1.9.76 (commit 4ef0825).
