@@ -541,6 +541,12 @@ GUIDE_ROUTE_EDITS = [
      'section same-room-talk before using it.'),
     ('Flags and the\nremoval rule do not reach a card;', 'Reporting and the\nremoval rule do not reach a card;'),
     (', or `POST /api/cards/available` with exactly\n`{"hours": N}`; setting it again', '; setting it again'),
+    # 1.9.77: the events and presence reads are `browse` views on this door.
+    ('In GET /api/events or browse view events, an empty applied_public_activity list',
+     'In `browse` with `view=events`, an empty applied_public_activity list'),
+    ('`presence` and its handle, or from `GET /api/residents?view=presence&handle=<handle>`\n'
+     'if your client can open URLs. A wait that brings',
+     '`presence` and its handle. A wait that brings'),
 ]
 
 
